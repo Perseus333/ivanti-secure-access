@@ -1,4 +1,5 @@
 {
+  lib,
   stdenv,
   fetchurl,
   bzip2,
@@ -34,6 +35,17 @@ stdenv.mkDerivation rec {
     runHook postInstall
   '';
 
-  dontStrip = true;
-  dontPatchELF = true;
+  meta = {
+    description = "Chromium Embedded Framework runtime for Ivanti Secure Access";
+    homepage = "https://github.com/chromiumembedded/cef";
+    license = lib.licenses.bsd3;
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    platforms = [ "x86_64-linux" ];
+    maintainers = [
+      {
+        name = "Perseus333";
+        github = "Perseus333";
+      }
+    ];
+  };
 }

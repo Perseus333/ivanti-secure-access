@@ -175,8 +175,10 @@ def patch(relpath, old, new):
 
 def patch_string(relpath, old, new):
     old_bytes = old.encode() + b"\0"
-    new_bytes = new.encode().ljust(len(old_bytes), b"\0")
-    patch(relpath, old_bytes, new_bytes)
+    new_bytes = new.encode() + b"\0"
+    if len(new_bytes) > len(old_bytes):
+        raise SystemExit(f"replacement {new!r} is longer than {old!r} in {relpath}")
+    patch(relpath, old_bytes, new_bytes.ljust(len(old_bytes), b"\0"))
 
 
 for relpath in (
@@ -209,6 +211,18 @@ PY
     runHook postInstall
   '';
 
-  dontStrip = true;
-  autoPatchelfIgnoreMissingDeps = true;
+  meta = {
+    description = "Ivanti Secure Access Client (formerly Pulse Secure)";
+    homepage = "https://www.ivanti.com/products/secure-access-client";
+    license = lib.licenses.unfree;
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    platforms = [ "x86_64-linux" ];
+    mainProgram = "pulseUI";
+    maintainers = [
+      {
+        name = "Perseus333";
+        github = "Perseus333";
+      }
+    ];
+  };
 }

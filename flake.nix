@@ -10,16 +10,25 @@
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
+      overlays.default = final: prev: {
+        ivanti-cef = final.callPackage ./ivanti-cef.nix { };
+        ivanti-secure-access = final.callPackage ./ivanti-secure-access.nix { cef = final.ivanti-cef; };
+      };
+
       packages = forAllSystems (
         pkgs:
         let
-          ivanti-cef = pkgs.callPackage ./ivanti-cef.nix { };
-          ivanti-secure-access = pkgs.callPackage ./ivanti-secure-access.nix { cef = ivanti-cef; };
+          p = pkgs.extend self.overlays.default;
         in
         {
-          inherit ivanti-cef ivanti-secure-access;
-          default = ivanti-secure-access;
+          inherit (p) ivanti-cef ivanti-secure-access;
+          default = p.ivanti-secure-access;
         }
       );
+
+      nixosModules.default = { ... }: {
+        nixpkgs.overlays = [ self.overlays.default ];
+        imports = [ ./module.nix ];
+      };
     };
 }

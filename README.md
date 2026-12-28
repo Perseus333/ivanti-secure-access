@@ -25,13 +25,6 @@ NixOS (flake):
 }
 ```
 
-Standalone build / overlay:
-
-```sh
-nix build github:Perseus333/ivanti-secure-access
-nix run github:Perseus333/ivanti-secure-access
-```
-
 Or import `overlays.default` to get `pkgs.ivanti-secure-access` and `pkgs.ivanti-cef`.
 
 ## How it works
@@ -44,7 +37,8 @@ Or import `overlays.default` to get `pkgs.ivanti-secure-access` and `pkgs.ivanti
 
 - **Unfree / binary only**: the client is proprietary and redistribution terms are unclear. The `.deb` is mirrored as a pinned GitHub release asset; the release and asset must never be deleted or replaced because the flake's FOD hash depends on the exact bytes. Remove on vendor request.
 - **NixOS only**: the module symlinks into `/opt` and manages a systemd service, so it does not work on non-NixOS distros.
-- **Requires NetworkManager**: `nmcli` is patched in for connection state detection.
-- **Version pinned**: `25.1.0-b1399`. No auto-updates; bump `version`, both hashes and the mirror asset by hand.
+- **Requires NetworkManager**: `nmcli` is patched in for connection state detection; enabling the module without `networking.networkmanager.enable` fails the NixOS assertion.
+- **Version pinned**: `25.1.0-b1399`. No auto-updates; bump `version`, both hashes and the mirror asset by hand. The binary path patches and assertions are specific to this version and will fail the build loudly on different binaries rather than silently mis-patching; bumping the version requires re-verifying them.
+- **Persistent state**: connection/account state lives in `/var/lib/pulsesecure`. Systems with an impermanent root must persist `/var/lib/pulsesecure` (the `/opt` links are recreated by the service).
 - `dontStrip`/`dontPatchELF` are intentional for both CEF and the client: modifying the vendor binaries breaks the client's integrity/CEF checks.
 - Not upstreamed to nixpkgs (unfree, `/opt` and mutable-state hacks).

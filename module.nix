@@ -13,6 +13,13 @@ in
     lib.mkEnableOption "the Ivanti Secure Access client";
 
   config = lib.mkIf config.services.ivanti-secure-access.enable {
+    assertions = [
+      {
+        assertion = config.networking.networkmanager.enable;
+        message = "services.ivanti-secure-access requires networking.networkmanager.enable";
+      }
+    ];
+
     services.dbus.packages = [ ivanti ];
 
     systemd.tmpfiles.rules = [

@@ -7,7 +7,8 @@
     { self, nixpkgs, ... }:
     let
       systems = [ "x86_64-linux" ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      forAllSystems =
+        f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; config.allowUnfree = true; }));
     in
     {
       overlays.default = final: prev: {
@@ -25,6 +26,10 @@
           default = p.ivanti-secure-access;
         }
       );
+
+      checks = forAllSystems (pkgs: {
+        default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      });
 
       nixosModules.default = { ... }: {
         nixpkgs.overlays = [ self.overlays.default ];

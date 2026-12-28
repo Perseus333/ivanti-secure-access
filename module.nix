@@ -21,8 +21,13 @@ in
       "L+ /opt/nmcli - - - - ${config.networking.networkmanager.package}/bin/nmcli"
       "L+ /opt/dmidecode - - - - ${pkgs.dmidecode}/bin/dmidecode"
       "L+ /opt/gio - - - - ${pkgs.glib}/bin/gio"
+      "d /opt/pulsesecure 0755 root root -"
+      "d /opt/pulsesecure/lib 0755 root root -"
+      "d /opt/pulsesecure/lib/JUNS 0755 root root -"
       "d /var/lib/pulsesecure 0755 root root -"
       "d /var/lib/pulsesecure/pulse 0755 root root -"
+      "d /var/lib/pulsesecure/JUNS 0755 root root -"
+      "d /var/lib/pulsesecure/tmp_cef 0755 root root -"
       "d /var/log/pulsesecure 0755 root root -"
       "d /var/log/pulsesecure/logging 0755 root root -"
     ];
@@ -32,10 +37,40 @@ in
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
       preStart = ''
-        rm -rf /opt/pulsesecure
-        mkdir -p /opt
-        cp -a --no-preserve=ownership ${ivanti}/opt/pulsesecure /opt/pulsesecure
-        chmod -R u+rwX /opt/pulsesecure
+        mkdir -p /opt/pulsesecure/lib/JUNS /var/lib/pulsesecure/JUNS /var/lib/pulsesecure/tmp_cef
+
+        rm -rf /opt/pulsesecure/bin /opt/pulsesecure/resource
+        ln -s ${ivanti}/opt/pulsesecure/bin /opt/pulsesecure/bin
+        ln -s ${ivanti}/opt/pulsesecure/resource /opt/pulsesecure/resource
+
+        for entry in ${ivanti}/opt/pulsesecure/lib/*; do
+          name="''${entry##*/}"
+          [ "$name" = JUNS ] && continue
+          rm -rf "/opt/pulsesecure/lib/$name"
+          ln -s "$entry" "/opt/pulsesecure/lib/$name"
+        done
+
+        for entry in ${ivanti}/opt/pulsesecure/lib/JUNS/*; do
+          name="''${entry##*/}"
+          rm -rf "/opt/pulsesecure/lib/JUNS/$name"
+          ln -s "$entry" "/opt/pulsesecure/lib/JUNS/$name"
+        done
+
+        recovery=/opt/pulsesecure/lib/JUNS/accessRecovery.ini
+        state=/var/lib/pulsesecure/JUNS/accessRecovery.ini
+        if [ -e "$recovery" ] && [ ! -L "$recovery" ]; then
+          if [ ! -e "$state" ]; then
+            mv "$recovery" "$state"
+          fi
+          if [ ! -e "$recovery" ] && [ ! -L "$recovery" ]; then
+            ln -s "$state" "$recovery"
+          fi
+        elif [ ! -e "$recovery" ] && [ ! -L "$recovery" ]; then
+          ln -s "$state" "$recovery"
+        fi
+
+        rm -rf /opt/pulsesecure/tmp_cef
+        ln -s /var/lib/pulsesecure/tmp_cef /opt/pulsesecure/tmp_cef
       '';
       path = [
         pkgs.openresolv

@@ -27,6 +27,8 @@ in
       "d /var/lib/pulsesecure 0755 root root -"
       "d /var/lib/pulsesecure/pulse 0755 root root -"
       "d /var/lib/pulsesecure/JUNS 0755 root root -"
+      "d /var/lib/pulsesecure/lib 0755 root root -"
+      "d /var/lib/pulsesecure/lib/dsOpenSSL 0755 root root -"
       "d /var/lib/pulsesecure/tmp_cef 0755 root root -"
       "d /var/log/pulsesecure 0755 root root -"
       "d /var/log/pulsesecure/logging 0755 root root -"
@@ -45,10 +47,18 @@ in
 
         for entry in ${ivanti}/opt/pulsesecure/lib/*; do
           name="''${entry##*/}"
-          [ "$name" = JUNS ] && continue
+          if [ "$name" = JUNS ] || [ "$name" = dsOpenSSL ]; then
+            continue
+          fi
           rm -rf "/opt/pulsesecure/lib/$name"
           ln -s "$entry" "/opt/pulsesecure/lib/$name"
         done
+
+        mkdir -p /var/lib/pulsesecure/lib/dsOpenSSL
+        cp -f ${ivanti}/opt/pulsesecure/lib/dsOpenSSL/* /var/lib/pulsesecure/lib/dsOpenSSL/
+        chmod -R u+rwX /var/lib/pulsesecure/lib/dsOpenSSL
+        rm -rf /opt/pulsesecure/lib/dsOpenSSL
+        ln -s /var/lib/pulsesecure/lib/dsOpenSSL /opt/pulsesecure/lib/dsOpenSSL
 
         for entry in ${ivanti}/opt/pulsesecure/lib/JUNS/*; do
           name="''${entry##*/}"

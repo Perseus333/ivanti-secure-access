@@ -50,7 +50,7 @@ stdenv.mkDerivation rec {
   version = "25.1.0-b1399";
 
   src = fetchurl {
-    url = "https://vpnsetup.herts.ac.uk/installers/ps-pulse-linux-25.1.0-b1399-64bit-installer.deb";
+    url = "https://github.com/Perseus333/ivanti-secure-access/releases/download/v25.1.0-b1399/ps-pulse-linux-25.1.0-b1399-64bit-installer.deb";
     hash = "sha256-Ap8mTUeHXBQ6TI3HuHLjlRFuLM80kXGkcx37hv7KpVY=";
   };
 

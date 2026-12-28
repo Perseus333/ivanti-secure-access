@@ -35,7 +35,7 @@ Or import `overlays.default` to get `pkgs.ivanti-secure-access` and `pkgs.ivanti
 
 ## Considerations
 
-- **Proprietary / unfree**: binary-only client with unclear redistribution terms, so it cannot be upstreamed to nixpkgs; the MIT license covers only the Nix code. Will be removed on vendor request.
+- **Proprietary / unfree**: binary-only client with unclear redistribution terms, so it cannot be upstreamed to nixpkgs; the MIT license covers only the Nix code. `.deb` package in releases must remain unchanged, binary will be removed on vendor request.
 - **NixOS only**: relies on `/opt` symlinks and a systemd service.
 - **NetworkManager required**: `nmcli` is patched in for connection detection.
 - **Version pinned**: `25.1.0-b1399`, unlikely to be updated; path patches are version-specific and fail the build on different binaries.

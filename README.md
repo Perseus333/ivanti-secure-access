@@ -35,6 +35,7 @@ Or import `overlays.default` to get `pkgs.ivanti-secure-access` and `pkgs.ivanti
 
 ## Considerations
 
+- **License**: the Nix expressions in this repository are MIT-licensed (see `LICENSE`). This does not cover the Ivanti client or CEF binaries downloaded or mirrored by the flake, which remain under their vendors' terms.
 - **Unfree / binary only**: the client is proprietary and redistribution terms are unclear. The `.deb` is mirrored as a pinned GitHub release asset; the release and asset must never be deleted or replaced because the flake's FOD hash depends on the exact bytes. Remove on vendor request.
 - **NixOS only**: the module symlinks into `/opt` and manages a systemd service, so it does not work on non-NixOS distros.
 - **Requires NetworkManager**: `nmcli` is patched in for connection state detection; enabling the module without `networking.networkmanager.enable` fails the NixOS assertion.

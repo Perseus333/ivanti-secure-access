@@ -211,6 +211,9 @@ PY
     runHook postInstall
   '';
 
+  # Stripping the vendor binaries breaks the client's CEF detection.
+  dontStrip = true;
+
   meta = {
     description = "Ivanti Secure Access Client (formerly Pulse Secure)";
     homepage = "https://www.ivanti.com/products/secure-access-client";

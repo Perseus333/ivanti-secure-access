@@ -35,6 +35,10 @@ stdenv.mkDerivation rec {
     runHook postInstall
   '';
 
+  # Stripping/patching libcef.so alters its bytes and breaks Ivanti's CEF detection.
+  dontStrip = true;
+  dontPatchELF = true;
+
   meta = {
     description = "Chromium Embedded Framework runtime for Ivanti Secure Access";
     homepage = "https://github.com/chromiumembedded/cef";

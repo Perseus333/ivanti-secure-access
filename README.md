@@ -48,7 +48,12 @@ import "${inputs.nixpkgs}/nixos" {
         {
           services.ivanti-secure-access.enable = true;
           networking.networkmanager.enable = true;
-          nixpkgs.config.allowUnfree = true;
+          nixpkgs = {
+            config.allowUnfree = true;
+            overlays = [
+              ivanti-secure-access.overlays.default
+            ];
+          };
         }
       ];
     };

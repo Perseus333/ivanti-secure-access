@@ -6,7 +6,7 @@
 }:
 
 let
-  ivanti = pkgs.ivanti-secure-access;
+  cfg = config.services.ivanti-secure-access;
   idleStop = pkgs.writeShellScript "pulsesecure-idle-stop" ''
     if systemctl is-active --quiet pulsesecure.service \
       && ! pgrep -x pulseUI >/dev/null \
@@ -16,8 +16,11 @@ let
   '';
 in
 {
-  options.services.ivanti-secure-access.enable =
-    lib.mkEnableOption "the Ivanti Secure Access client";
+  options.services.ivanti-secure-access = {
+    enable = lib.mkEnableOption "the Ivanti Secure Access client";
+
+    package = lib.mkPackageOption pkgs "ivanti-secure-access" { };
+  };
 
   config = lib.mkIf config.services.ivanti-secure-access.enable {
     assertions = [
@@ -27,7 +30,7 @@ in
       }
     ];
 
-    services.dbus.packages = [ ivanti ];
+    services.dbus.packages = [ cfg.package ];
 
     systemd.tmpfiles.rules = [
       "d /opt 0755 root root -"
@@ -55,10 +58,10 @@ in
         mkdir -p /opt/pulsesecure/lib/JUNS /var/lib/pulsesecure/JUNS /var/lib/pulsesecure/tmp_cef
 
         rm -rf /opt/pulsesecure/bin /opt/pulsesecure/resource
-        ln -s ${ivanti}/opt/pulsesecure/bin /opt/pulsesecure/bin
-        ln -s ${ivanti}/opt/pulsesecure/resource /opt/pulsesecure/resource
+        ln -s ${cfg.package}/opt/pulsesecure/bin /opt/pulsesecure/bin
+        ln -s ${cfg.package}/opt/pulsesecure/resource /opt/pulsesecure/resource
 
-        for entry in ${ivanti}/opt/pulsesecure/lib/*; do
+        for entry in ${cfg.package}/opt/pulsesecure/lib/*; do
           name="''${entry##*/}"
           if [ "$name" = JUNS ] || [ "$name" = dsOpenSSL ]; then
             continue
@@ -68,7 +71,7 @@ in
         done
 
         mkdir -p /var/lib/pulsesecure/lib/dsOpenSSL
-        for entry in ${ivanti}/opt/pulsesecure/lib/dsOpenSSL/*; do
+        for entry in ${cfg.package}/opt/pulsesecure/lib/dsOpenSSL/*; do
           name="''${entry##*/}"
           if [ ! -e "/var/lib/pulsesecure/lib/dsOpenSSL/$name" ]; then
             cp -a "$entry" /var/lib/pulsesecure/lib/dsOpenSSL/
@@ -78,7 +81,7 @@ in
         rm -rf /opt/pulsesecure/lib/dsOpenSSL
         ln -s /var/lib/pulsesecure/lib/dsOpenSSL /opt/pulsesecure/lib/dsOpenSSL
 
-        for entry in ${ivanti}/opt/pulsesecure/lib/JUNS/*; do
+        for entry in ${cfg.package}/opt/pulsesecure/lib/JUNS/*; do
           name="''${entry##*/}"
           rm -rf "/opt/pulsesecure/lib/JUNS/$name"
           ln -s "$entry" "/opt/pulsesecure/lib/JUNS/$name"
@@ -113,7 +116,7 @@ in
         Restart = "always";
         RestartSec = 1;
         User = "root";
-        ExecStart = "${ivanti}/opt/pulsesecure/bin/startup.sh start";
+        ExecStart = "${cfg.package}/opt/pulsesecure/bin/startup.sh start";
         TimeoutStopSec = 10;
       };
     };
@@ -140,6 +143,6 @@ in
       };
     };
 
-    environment.systemPackages = [ ivanti ];
+    environment.systemPackages = [ cfg.package ];
   };
 }

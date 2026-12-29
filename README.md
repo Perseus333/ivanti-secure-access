@@ -39,7 +39,10 @@ import "${inputs.nixpkgs}/nixos" {
 
 ```nix
 {
-  inputs.ivanti-secure-access.url = "github:Perseus333/ivanti-secure-access";
+  inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    ivanti-secure-access.url = "github:Perseus333/ivanti-secure-access";
+  };
 
   outputs = { nixpkgs, ivanti-secure-access, ... }: {
     nixosConfigurations.host = nixpkgs.lib.nixosSystem {

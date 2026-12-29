@@ -27,10 +27,10 @@ in
 
     systemd.tmpfiles.rules = [
       "d /opt 0755 root root -"
-      "L+ /opt/ip - - - - ${pkgs.iproute2}/bin/ip"
-      "L+ /opt/nmcli - - - - ${config.networking.networkmanager.package}/bin/nmcli"
-      "L+ /opt/dmidecode - - - - ${pkgs.dmidecode}/bin/dmidecode"
-      "L+ /opt/gio - - - - ${pkgs.glib}/bin/gio"
+      "L+ /opt/ip - - - - ${lib.getBin pkgs.iproute2}/bin/ip"
+      "L+ /opt/nmcli - - - - ${lib.getBin config.networking.networkmanager.package}/bin/nmcli"
+      "L+ /opt/dmidecode - - - - ${lib.getExe pkgs.dmidecode}"
+      "L+ /opt/gio - - - - ${lib.getBin pkgs.glib}/bin/gio"
       "d /opt/pulsesecure 0755 root root -"
       "d /opt/pulsesecure/lib 0755 root root -"
       "d /opt/pulsesecure/lib/JUNS 0755 root root -"

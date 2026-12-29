@@ -32,9 +32,6 @@
         default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
       });
 
-      nixosModules.default = { ... }: {
-        nixpkgs.overlays = [ self.overlays.default ];
-        imports = [ ./module.nix ];
-      };
+      nixosModules.default = import ./module.nix;
     };
 }

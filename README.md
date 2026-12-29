@@ -4,7 +4,38 @@ Nix flake packaging the Ivanti Secure Access Client (formerly Pulse Secure) for 
 
 ## Usage
 
-NixOS (flake):
+### NixOS (`system.nix`, stable):
+
+```nix
+# system.nix
+let
+  # For demonstration purposes; prefer a ‘Nix input pinner’ in real world uses
+  # since these URLs are not stable over time
+  inputs = {
+    nixpkgs = fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    ivanti-secure-access = fetchTarball "https://github.com/Perseus333/ivanti-secure-access/archive/refs/heads/main.tar.gz";
+  };
+in
+import "${inputs.nixpkgs}/nixos" {
+  configuration = {
+    imports = [
+      (import "${inputs.ivanti-secure-access}/module.nix")
+    ];
+
+    nixpkgs = {
+      config.allowUnfree = true; # or be more targeted with allowUnfreePredicate
+      overlays = [
+        (import "${inputs.ivanti-secure-access}/overlay.nix")
+      ];
+    };
+
+    services.ivanti-secure-access.enable = true;
+    networking.networkmanager.enable = true;
+  };
+}
+```
+
+### NixOS (`flake.nix`, experimental):
 
 ```nix
 {

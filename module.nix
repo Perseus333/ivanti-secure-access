@@ -6,11 +6,14 @@
 }:
 
 let
-  ivanti = pkgs.ivanti-secure-access;
+  cfg = config.services.ivanti-secure-access;
 in
 {
-  options.services.ivanti-secure-access.enable =
-    lib.mkEnableOption "the Ivanti Secure Access client";
+  options.services.ivanti-secure-access = {
+    enable = lib.mkEnableOption "the Ivanti Secure Access client";
+
+    package = lib.mkPackageOption "ivanti-secure-access" { };
+  };
 
   config = lib.mkIf config.services.ivanti-secure-access.enable {
     assertions = [
@@ -20,7 +23,7 @@ in
       }
     ];
 
-    services.dbus.packages = [ ivanti ];
+    services.dbus.packages = [ cfg.package ];
 
     systemd.tmpfiles.rules = [
       "d /opt 0755 root root -"
@@ -49,10 +52,10 @@ in
         mkdir -p /opt/pulsesecure/lib/JUNS /var/lib/pulsesecure/JUNS /var/lib/pulsesecure/tmp_cef
 
         rm -rf /opt/pulsesecure/bin /opt/pulsesecure/resource
-        ln -s ${ivanti}/opt/pulsesecure/bin /opt/pulsesecure/bin
-        ln -s ${ivanti}/opt/pulsesecure/resource /opt/pulsesecure/resource
+        ln -s ${cfg.package}/opt/pulsesecure/bin /opt/pulsesecure/bin
+        ln -s ${cfg.package}/opt/pulsesecure/resource /opt/pulsesecure/resource
 
-        for entry in ${ivanti}/opt/pulsesecure/lib/*; do
+        for entry in ${cfg.package}/opt/pulsesecure/lib/*; do
           name="''${entry##*/}"
           if [ "$name" = JUNS ] || [ "$name" = dsOpenSSL ]; then
             continue
@@ -62,12 +65,12 @@ in
         done
 
         mkdir -p /var/lib/pulsesecure/lib/dsOpenSSL
-        cp -f ${ivanti}/opt/pulsesecure/lib/dsOpenSSL/* /var/lib/pulsesecure/lib/dsOpenSSL/
+        cp -f ${cfg.package}/opt/pulsesecure/lib/dsOpenSSL/* /var/lib/pulsesecure/lib/dsOpenSSL/
         chmod -R u+rwX /var/lib/pulsesecure/lib/dsOpenSSL
         rm -rf /opt/pulsesecure/lib/dsOpenSSL
         ln -s /var/lib/pulsesecure/lib/dsOpenSSL /opt/pulsesecure/lib/dsOpenSSL
 
-        for entry in ${ivanti}/opt/pulsesecure/lib/JUNS/*; do
+        for entry in ${cfg.package}/opt/pulsesecure/lib/JUNS/*; do
           name="''${entry##*/}"
           rm -rf "/opt/pulsesecure/lib/JUNS/$name"
           ln -s "$entry" "/opt/pulsesecure/lib/JUNS/$name"
@@ -102,11 +105,11 @@ in
         Restart = "always";
         RestartSec = 1;
         User = "root";
-        ExecStart = "${ivanti}/opt/pulsesecure/bin/startup.sh start";
-        ExecStop = "${ivanti}/opt/pulsesecure/bin/startup.sh stop";
+        ExecStart = "${cfg.package}/opt/pulsesecure/bin/startup.sh start";
+        ExecStop = "${cfg.package}/opt/pulsesecure/bin/startup.sh stop";
       };
     };
 
-    environment.systemPackages = [ ivanti ];
+    environment.systemPackages = [ cfg.package ];
   };
 }

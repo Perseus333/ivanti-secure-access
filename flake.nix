@@ -8,21 +8,25 @@
     let
       systems = [ "x86_64-linux" ];
       forAllSystems =
-        f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; config.allowUnfree = true; }));
+        f:
+        nixpkgs.lib.genAttrs systems (
+          system:
+          f (
+            import nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+              overlays = [ self.overlays.default ];
+            }
+          )
+        );
     in
     {
       overlays.default = import ./overlay.nix;
 
-      packages = forAllSystems (
-        pkgs:
-        let
-          p = pkgs.extend self.overlays.default;
-        in
-        {
-          inherit (p) ivanti-cef ivanti-secure-access;
-          default = p.ivanti-secure-access;
-        }
-      );
+      packages = forAllSystems (pkgs: {
+        inherit (pkgs) ivanti-cef ivanti-secure-access;
+        default = pkgs.ivanti-secure-access;
+      });
 
       checks = forAllSystems (pkgs: {
         default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;

@@ -11,10 +11,7 @@
         f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; config.allowUnfree = true; }));
     in
     {
-      overlays.default = final: prev: {
-        ivanti-cef = final.callPackage ./ivanti-cef.nix { };
-        ivanti-secure-access = final.callPackage ./ivanti-secure-access.nix { cef = final.ivanti-cef; };
-      };
+      overlays.default = import ./overlay.nix;
 
       packages = forAllSystems (
         pkgs:

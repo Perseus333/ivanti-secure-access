@@ -31,7 +31,8 @@ Or import `overlays.default` to get `pkgs.ivanti-secure-access` and `pkgs.ivanti
 
 - `ivanti-cef.nix` fetches CEF 132 from the vendor and keeps `Resources` and `Release` (`libcef.so` is hash-checked).
 - `ivanti-secure-access.nix` unpacks the `.deb`, runs `autoPatchelfHook`, and patches hardcoded paths (`gio`, `dmidecode`, `ip`, `nmcli`, startup scripts) to Nix store paths and `/opt/*` wrappers.
-- `module.nix` runs the service and links the store output into `/opt/pulsesecure`, copying runtime-mutable files (`dsOpenSSL`, `JUNS`) into `/var/lib/pulsesecure`.
+- `module.nix` links the store output into `/opt/pulsesecure`, copying runtime-mutable files (`dsOpenSSL`, `JUNS`) into `/var/lib/pulsesecure` without overwriting existing state.
+- The service is not started at boot. D-Bus activation starts it when `pulseUI` connects, and a timer stops it once no `pulseUI` process and no `tun0` VPN interface remain.
 
 ## Considerations
 

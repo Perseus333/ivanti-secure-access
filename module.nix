@@ -7,6 +7,13 @@
 
 let
   ivanti = pkgs.ivanti-secure-access;
+  idleStop = pkgs.writeShellScript "pulsesecure-idle-stop" ''
+    if systemctl is-active --quiet pulsesecure.service \
+      && ! pgrep -x pulseUI >/dev/null \
+      && ! ip link show tun0 >/dev/null 2>&1; then
+      systemctl stop pulsesecure.service
+    fi
+  '';
 in
 {
   options.services.ivanti-secure-access.enable =
@@ -44,7 +51,6 @@ in
     systemd.services.pulsesecure = {
       description = "Ivanti Secure Access Service";
       after = [ "network.target" ];
-      wantedBy = [ "multi-user.target" ];
       preStart = ''
         mkdir -p /opt/pulsesecure/lib/JUNS /var/lib/pulsesecure/JUNS /var/lib/pulsesecure/tmp_cef
 
@@ -62,7 +68,12 @@ in
         done
 
         mkdir -p /var/lib/pulsesecure/lib/dsOpenSSL
-        cp -f ${ivanti}/opt/pulsesecure/lib/dsOpenSSL/* /var/lib/pulsesecure/lib/dsOpenSSL/
+        for entry in ${ivanti}/opt/pulsesecure/lib/dsOpenSSL/*; do
+          name="''${entry##*/}"
+          if [ ! -e "/var/lib/pulsesecure/lib/dsOpenSSL/$name" ]; then
+            cp -a "$entry" /var/lib/pulsesecure/lib/dsOpenSSL/
+          fi
+        done
         chmod -R u+rwX /var/lib/pulsesecure/lib/dsOpenSSL
         rm -rf /opt/pulsesecure/lib/dsOpenSSL
         ln -s /var/lib/pulsesecure/lib/dsOpenSSL /opt/pulsesecure/lib/dsOpenSSL
@@ -103,7 +114,29 @@ in
         RestartSec = 1;
         User = "root";
         ExecStart = "${ivanti}/opt/pulsesecure/bin/startup.sh start";
-        ExecStop = "${ivanti}/opt/pulsesecure/bin/startup.sh stop";
+        TimeoutStopSec = 10;
+      };
+    };
+
+    systemd.services.pulsesecure-idle-stop = {
+      description = "Stop Ivanti Secure Access Service when idle";
+      path = [
+        pkgs.procps
+        pkgs.iproute2
+        config.systemd.package
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = idleStop;
+      };
+    };
+
+    systemd.timers.pulsesecure-idle-stop = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "1min";
+        OnUnitActiveSec = "30s";
+        AccuracySec = "5s";
       };
     };
 

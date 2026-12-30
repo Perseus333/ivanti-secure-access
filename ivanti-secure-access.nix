@@ -136,7 +136,7 @@ stdenv.mkDerivation rec {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p "$out/opt" "$out/bin" "$out/share" "$out/share/dbus-1/system.d" "$out/lib/systemd/system"
+    mkdir -p "$out/opt" "$out/bin" "$out/share" "$out/share/dbus-1/system.d" "$out/share/dbus-1/system-services" "$out/lib/systemd/system"
     cp -a opt/pulsesecure "$out/opt/pulsesecure"
     ln -s ${cef}/lib/cefRuntime "$out/opt/pulsesecure/lib/cefRuntime"
     cp -a usr/share/applications "$out/share/applications"
@@ -144,6 +144,13 @@ stdenv.mkDerivation rec {
     cp -a usr/share/doc "$out/share/doc"
     cp lib/systemd/system/pulsesecure.service "$out/lib/systemd/system/pulsesecure.service"
     cp "$out/opt/pulsesecure/lib/JUNS/net.psecure.pulse.conf" "$out/share/dbus-1/system.d/net.psecure.pulse.conf"
+    cat > "$out/share/dbus-1/system-services/net.psecure.pulse.service" <<EOF
+[D-BUS Service]
+Name=net.psecure.pulse
+Exec=$out/opt/pulsesecure/bin/startup.sh start
+User=root
+SystemdService=pulsesecure.service
+EOF
 
     substituteInPlace "$out/share/applications/pulse.desktop" \
       --replace-fail /opt/pulsesecure/bin/pulseUI "$out/bin/pulseUI" \
